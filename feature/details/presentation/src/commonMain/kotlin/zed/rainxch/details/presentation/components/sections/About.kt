@@ -52,6 +52,7 @@ fun LazyListScope.about(
     readmeMarkdown: String,
     readmeLanguage: String?,
     onTranslateLanguage: ((String) -> Unit)? = null,
+    onSelectReadmeLanguage: ((String) -> Unit)? = null,
     onOpenInternalMarkdown: ((String) -> Unit)? = null,
 ) {
     item {
@@ -99,6 +100,7 @@ fun LazyListScope.about(
         if (onTranslateLanguage != null) {
             ProvideLanguageLinkInterceptor(
                 onTranslate = onTranslateLanguage,
+                onSelectReadmeLanguage = onSelectReadmeLanguage,
                 onOpenInternalMarkdown = onOpenInternalMarkdown,
             ) {
                 MarkdownContent(

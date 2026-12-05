@@ -1,4 +1,9 @@
-package zed.rainxch.details.data.translation
+// [INPUT]: 依赖注入的 HttpClient、Json、订阅密钥与区域
+// [OUTPUT]: 实现 Translator；返回译文与检测源语言
+// [POS]: 在 core/data/translation 提供 Microsoft 翻译；密钥为空时不启用
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
+package zed.rainxch.core.data.translation
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
@@ -18,9 +23,9 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import zed.rainxch.details.domain.model.TranslationResult
+import zed.rainxch.core.domain.model.translation.TranslationResult
 
-internal class MicrosoftTranslator(
+class MicrosoftTranslator(
     private val httpClient: () -> HttpClient,
     private val json: Json,
     private val subscriptionKey: String,

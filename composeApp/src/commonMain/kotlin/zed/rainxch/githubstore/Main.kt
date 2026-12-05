@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 MainViewModel 的 state 与 onAction；依赖 AppNavigation 的导航入口
+// [OUTPUT]: 提供 App 可组合函数
+// [POS]: 在 composeApp 充当根界面；调用 AppNavigation 与 MainViewModel
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore
 
 import androidx.compose.foundation.isSystemInDarkTheme

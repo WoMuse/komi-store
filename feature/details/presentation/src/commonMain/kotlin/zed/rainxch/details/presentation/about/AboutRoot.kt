@@ -62,7 +62,7 @@ fun AboutRoot(
 
     LaunchedEffect(translateTo, state.readmeMarkdown.isNotBlank()) {
         if (translateTo != null && state.readmeMarkdown.isNotBlank()) {
-            viewModel.translate(translateTo)
+            viewModel.selectLanguage(translateTo)
         }
     }
 
@@ -71,6 +71,7 @@ fun AboutRoot(
         onBack = onNavigateBack,
         onRetry = viewModel::retry,
         onTranslate = viewModel::translate,
+        onSelectReadmeLanguage = viewModel::selectLanguage,
         onToggleTranslation = viewModel::toggleTranslation,
         onPickLanguage = viewModel::showLanguagePicker,
         onDismissLanguagePicker = viewModel::dismissLanguagePicker,
@@ -86,6 +87,7 @@ private fun AboutScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onTranslate: (String) -> Unit,
+    onSelectReadmeLanguage: (String) -> Unit,
     onToggleTranslation: () -> Unit,
     onPickLanguage: () -> Unit,
     onDismissLanguagePicker: () -> Unit,
@@ -186,6 +188,7 @@ private fun AboutScreen(
 
                         ProvideLanguageLinkInterceptor(
                             onTranslate = onTranslate,
+                            onSelectReadmeLanguage = onSelectReadmeLanguage,
                             onClearTranslation = onClearTranslation,
                             onOpenInternalMarkdown = onNavigateToMarkdownViewer,
                         ) {

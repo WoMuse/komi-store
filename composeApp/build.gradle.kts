@@ -108,11 +108,13 @@ compose.desktop {
     application {
         mainClass = "zed.rainxch.githubstore.DesktopAppKt"
         nativeDistributions {
-            packageName = "Komi-Store"
-            packageVersion =
+            val numericPackageVersion =
                 libs.versions.projectVersionName
                     .get()
                     .toString()
+                    .filter { it.isDigit() || it == '.' }
+            packageName = "Komi-Store"
+            packageVersion = numericPackageVersion
             vendor = "rainxchzed"
             includeAllModules = true
 
@@ -156,14 +158,8 @@ compose.desktop {
             }
             linux {
                 iconFile.set(project.file("src/jvmMain/resources/logo/app_icon.png"))
-                appRelease =
-                    libs.versions.projectVersionName
-                        .get()
-                        .toString()
-                debPackageVersion =
-                    libs.versions.projectVersionName
-                        .get()
-                        .toString()
+                appRelease = numericPackageVersion
+                debPackageVersion = numericPackageVersion
                 menuGroup = "Development"
                 appCategory = "Development"
             }

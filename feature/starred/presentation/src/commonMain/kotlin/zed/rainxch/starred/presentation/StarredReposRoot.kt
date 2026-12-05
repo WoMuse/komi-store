@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 StarredReposViewModel 的 state；依赖 StarredSortRule 与 StarredRepositoryItem
+// [OUTPUT]: 提供 StarredReposRoot 与 StarredReposScreen 两个 Composable
+// [POS]: 在 starred presentation 层承担本地星标的状态收集；与 StarredRepositoryItem 协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.starred.presentation
 
 import androidx.compose.foundation.clickable

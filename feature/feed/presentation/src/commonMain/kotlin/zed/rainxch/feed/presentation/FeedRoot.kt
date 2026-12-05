@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 FeedViewModel 的 state 与 events；依赖 core/presentation 的 DiscoveryFeed
+// [OUTPUT]: 提供 FeedRoot Composable 函数
+// [POS]: 在 feed presentation 层承担状态收集与事件分发；与 home/HomeRoot 共用 DiscoveryFeed
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.feed.presentation
 
 import androidx.compose.foundation.layout.Arrangement

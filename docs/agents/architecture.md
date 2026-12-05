@@ -33,7 +33,7 @@ Koin. Each feature's data module declares its bindings in `data/di/SharedModule.
 
 ## Core repositories (`core/domain`)
 
-`FavouritesRepository`, `StarredRepository`, `InstalledAppsRepository`, `SeenReposRepository`, `HiddenReposRepository`, `TweaksRepository`, `UserSessionRepository` (signed-in user, token, session expiry), `ProxyRepository`, `RateLimitRepository`, `ExternalImportRepository`, `MirrorRepository`, `AnnouncementsRepository`, `CacheRepository`, `BrowseFilterStore`, `HostTokenRepository`. `SearchHistoryRepository` lives in `feature/search/domain`.
+`FavouritesRepository`, `StarredRepository`, `InstalledAppsRepository`, `SeenReposRepository`, `HiddenReposRepository`, `TweaksRepository`, `UserSessionRepository` (signed-in user, token, session expiry), `ProxyRepository`, `RateLimitRepository`, `ExternalImportRepository`, `MirrorRepository`, `AnnouncementsRepository`, `CacheRepository`, `BrowseFilterStore`, `HostTokenRepository`, `ReadmeFileCatalog`, `DescriptionTranslationRepository`. `SearchHistoryRepository` lives in `feature/search/domain`.
 
 System interfaces with Android and Desktop implementations: `Installer`, `InstallerStatusProvider`, `PackageMonitor`, `SystemInstallSerializer`.
 

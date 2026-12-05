@@ -8,7 +8,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import zed.rainxch.details.domain.model.TranslationResult
+import zed.rainxch.core.data.translation.TranslationProviderNotConfiguredException
+import zed.rainxch.core.data.translation.Translator
+import zed.rainxch.core.domain.model.translation.TranslationResult
 import java.security.MessageDigest
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime

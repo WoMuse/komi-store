@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 Compose 的 application 与 Window；依赖 Koin 的 GlobalContext
+// [OUTPUT]: 提供 main 入口函数
+// [POS]: 在 jvmMain 充当桌面入口；调用 App 与 DesktopDeepLink
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore
 
 import androidx.compose.runtime.DisposableEffect

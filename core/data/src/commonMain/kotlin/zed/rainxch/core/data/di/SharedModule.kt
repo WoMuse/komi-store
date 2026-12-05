@@ -47,6 +47,7 @@ import zed.rainxch.core.data.repository.AnnouncementsCacheStoreImpl
 import zed.rainxch.core.data.repository.AnnouncementsRepositoryImpl
 import zed.rainxch.core.data.repository.BrowseFilterStoreImpl
 import zed.rainxch.core.data.repository.CacheRepositoryImpl
+import zed.rainxch.core.data.repository.DescriptionTranslationRepositoryImpl
 import zed.rainxch.core.data.repository.ExternalImportRepositoryImpl
 import zed.rainxch.core.data.repository.FavouritesRepositoryImpl
 import zed.rainxch.core.data.repository.HiddenReposRepositoryImpl
@@ -54,6 +55,7 @@ import zed.rainxch.core.data.repository.HostTokenRepositoryImpl
 import zed.rainxch.core.data.repository.InstalledAppsRepositoryImpl
 import zed.rainxch.core.data.repository.ProxyRepositoryImpl
 import zed.rainxch.core.data.repository.RateLimitRepositoryImpl
+import zed.rainxch.core.data.repository.ReadmeFileCatalogImpl
 import zed.rainxch.core.data.repository.ReviewsRepositoryImpl
 import zed.rainxch.core.data.repository.SeenReposRepositoryImpl
 import zed.rainxch.core.data.repository.StarredRepositoryImpl
@@ -62,6 +64,7 @@ import zed.rainxch.core.data.repository.UserSessionRepositoryImpl
 import zed.rainxch.core.data.services.BuildKonfigAppVersionInfo
 import zed.rainxch.core.data.services.DefaultDownloadOrchestrator
 import zed.rainxch.core.data.services.DefaultSystemInstallSerializer
+import zed.rainxch.core.data.services.LocalizationManager
 import zed.rainxch.core.domain.getPlatform
 import zed.rainxch.core.domain.logging.KomiStoreLogger
 import zed.rainxch.core.domain.model.settings.ProxyConfig
@@ -73,6 +76,7 @@ import zed.rainxch.core.domain.repository.AnnouncementsCacheStore
 import zed.rainxch.core.domain.repository.AnnouncementsRepository
 import zed.rainxch.core.domain.repository.BrowseFilterStore
 import zed.rainxch.core.domain.repository.CacheRepository
+import zed.rainxch.core.domain.repository.DescriptionTranslationRepository
 import zed.rainxch.core.domain.repository.ExternalImportRepository
 import zed.rainxch.core.domain.repository.FavouritesRepository
 import zed.rainxch.core.domain.repository.HiddenReposRepository
@@ -81,6 +85,7 @@ import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.domain.repository.MirrorRepository
 import zed.rainxch.core.domain.repository.ProxyRepository
 import zed.rainxch.core.domain.repository.RateLimitRepository
+import zed.rainxch.core.domain.repository.ReadmeFileCatalog
 import zed.rainxch.core.domain.repository.ReviewsRepository
 import zed.rainxch.core.domain.repository.SeenReposRepository
 import zed.rainxch.core.domain.repository.StarredRepository
@@ -259,6 +264,24 @@ val coreModule =
             CacheManager(
                 cacheDao = get(),
                 appScope = get(),
+            )
+        }
+
+        single<ReadmeFileCatalog> {
+            ReadmeFileCatalogImpl(
+                clientProvider = get(),
+                forgejoClientRegistry = get(),
+                cacheManager = get(),
+            )
+        }
+
+        single<DescriptionTranslationRepository> {
+            DescriptionTranslationRepositoryImpl(
+                translationClientProvider = get(),
+                tweaksRepository = get(),
+                localizationManager = get(),
+                cacheManager = get(),
+                logger = get(),
             )
         }
 

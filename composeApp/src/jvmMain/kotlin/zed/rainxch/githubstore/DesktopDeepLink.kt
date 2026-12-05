@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 DesktopOs 的平台判断；依赖 java.net 的 ServerSocket
+// [OUTPUT]: 提供 DesktopDeepLink 对象及其注册与转发函数
+// [POS]: 在 jvmMain 桥接系统深链；供 DesktopApp 调用
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore
 
 import zed.rainxch.core.domain.system.DesktopOs

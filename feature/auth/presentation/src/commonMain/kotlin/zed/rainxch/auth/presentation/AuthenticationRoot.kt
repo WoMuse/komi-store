@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 AuthenticationViewModel 的 state 与 events；依赖 AuthLoginState 与 mapper 的 hintRes
+// [OUTPUT]: 提供 AuthenticationRoot 与 AuthenticationScreen 两个 Composable
+// [POS]: 在 auth presentation 层承担登录状态收集与事件分发；与 AuthenticationScreen 协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.auth.presentation
 
 import androidx.compose.animation.AnimatedContent

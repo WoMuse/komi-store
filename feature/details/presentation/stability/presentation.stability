@@ -67,7 +67,7 @@ public fun zed.rainxch.details.presentation.about.AboutRoot(repositoryId: kotlin
     - viewModel: UNSTABLE (has mutable properties or unstable members)
 
 @Composable
-private fun zed.rainxch.details.presentation.about.AboutScreen(state: zed.rainxch.details.presentation.about.DetailsAboutState, onBack: kotlin.Function0<kotlin.Unit>, onRetry: kotlin.Function0<kotlin.Unit>, onTranslate: kotlin.Function1<kotlin.String, kotlin.Unit>, onToggleTranslation: kotlin.Function0<kotlin.Unit>, onPickLanguage: kotlin.Function0<kotlin.Unit>, onDismissLanguagePicker: kotlin.Function0<kotlin.Unit>, onLanguageQueryChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onClearTranslation: kotlin.Function0<kotlin.Unit>, onNavigateToMarkdownViewer: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit
+private fun zed.rainxch.details.presentation.about.AboutScreen(state: zed.rainxch.details.presentation.about.DetailsAboutState, onBack: kotlin.Function0<kotlin.Unit>, onRetry: kotlin.Function0<kotlin.Unit>, onTranslate: kotlin.Function1<kotlin.String, kotlin.Unit>, onSelectReadmeLanguage: kotlin.Function1<kotlin.String, kotlin.Unit>, onToggleTranslation: kotlin.Function0<kotlin.Unit>, onPickLanguage: kotlin.Function0<kotlin.Unit>, onDismissLanguagePicker: kotlin.Function0<kotlin.Unit>, onLanguageQueryChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onClearTranslation: kotlin.Function0<kotlin.Unit>, onNavigateToMarkdownViewer: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -75,6 +75,7 @@ private fun zed.rainxch.details.presentation.about.AboutScreen(state: zed.rainxc
     - onBack: STABLE (function type)
     - onRetry: STABLE (function type)
     - onTranslate: STABLE (function type)
+    - onSelectReadmeLanguage: STABLE (function type)
     - onToggleTranslation: STABLE (function type)
     - onPickLanguage: STABLE (function type)
     - onDismissLanguagePicker: STABLE (function type)
@@ -115,7 +116,7 @@ private fun zed.rainxch.details.presentation.components.AppChipRow(installedApp:
     - onSelectInstalledApp: STABLE (function type)
 
 @Composable
-public fun zed.rainxch.details.presentation.components.AppHeader(author: zed.rainxch.core.domain.model.account.github.GithubUserProfile?, repository: zed.rainxch.core.domain.model.account.github.GithubRepoSummary, release: zed.rainxch.core.domain.model.account.github.GithubRelease?, installedApp: zed.rainxch.core.domain.model.installation.InstalledApp?, modifier: androidx.compose.ui.Modifier, installedApps: kotlin.collections.List<zed.rainxch.core.domain.model.installation.InstalledApp>, onSelectInstalledApp: kotlin.Function1<kotlin.String, kotlin.Unit>, downloadStage: zed.rainxch.details.presentation.model.DownloadStage, downloadProgress: kotlin.Int?, isCurrentUserOwner: kotlin.Boolean, onPlatformClick: kotlin.Function1<zed.rainxch.core.domain.model.repository.DiscoveryPlatform, kotlin.Unit>?, platformReleases: kotlin.collections.List<zed.rainxch.core.domain.utils.PlatformRelease>, devicePlatform: zed.rainxch.core.domain.model.repository.DiscoveryPlatform?, appLabel: kotlin.String?, onAppLabelClick: kotlin.Function0<kotlin.Unit>, onOwnerClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun zed.rainxch.details.presentation.components.AppHeader(author: zed.rainxch.core.domain.model.account.github.GithubUserProfile?, repository: zed.rainxch.core.domain.model.account.github.GithubRepoSummary, release: zed.rainxch.core.domain.model.account.github.GithubRelease?, installedApp: zed.rainxch.core.domain.model.installation.InstalledApp?, modifier: androidx.compose.ui.Modifier, installedApps: kotlin.collections.List<zed.rainxch.core.domain.model.installation.InstalledApp>, onSelectInstalledApp: kotlin.Function1<kotlin.String, kotlin.Unit>, downloadStage: zed.rainxch.details.presentation.model.DownloadStage, downloadProgress: kotlin.Int?, isCurrentUserOwner: kotlin.Boolean, onPlatformClick: kotlin.Function1<zed.rainxch.core.domain.model.repository.DiscoveryPlatform, kotlin.Unit>?, platformReleases: kotlin.collections.List<zed.rainxch.core.domain.utils.PlatformRelease>, devicePlatform: zed.rainxch.core.domain.model.repository.DiscoveryPlatform?, appLabel: kotlin.String?, onAppLabelClick: kotlin.Function0<kotlin.Unit>, onOwnerClick: kotlin.Function0<kotlin.Unit>, localizedDescription: kotlin.String?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -135,6 +136,7 @@ public fun zed.rainxch.details.presentation.components.AppHeader(author: zed.rai
     - appLabel: STABLE (class with no mutable properties)
     - onAppLabelClick: STABLE (function type)
     - onOwnerClick: STABLE (function type)
+    - localizedDescription: STABLE (class with no mutable properties)
 
 @Composable
 private fun zed.rainxch.details.presentation.components.AttestationBadge(attestationStatus: zed.rainxch.details.presentation.model.AttestationStatus): kotlin.Unit
@@ -230,7 +232,7 @@ private fun zed.rainxch.details.presentation.components.Header(state: zed.rainxc
     - displayName: STABLE (String is immutable)
 
 @Composable
-private fun zed.rainxch.details.presentation.components.HeaderBody(owner: kotlin.String, avatarUrl: kotlin.String?, repository: zed.rainxch.core.domain.model.account.github.GithubRepoSummary, deviceApp: zed.rainxch.core.domain.model.installation.InstalledApp?, status: zed.rainxch.details.presentation.components.HeaderStatus?, downloadStage: zed.rainxch.details.presentation.model.DownloadStage, progress: kotlin.Function0<kotlin.Float>, playEntrance: kotlin.Boolean, isCurrentUserOwner: kotlin.Boolean, onOwnerClick: kotlin.Function0<kotlin.Unit>, chips: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+private fun zed.rainxch.details.presentation.components.HeaderBody(owner: kotlin.String, avatarUrl: kotlin.String?, repository: zed.rainxch.core.domain.model.account.github.GithubRepoSummary, deviceApp: zed.rainxch.core.domain.model.installation.InstalledApp?, status: zed.rainxch.details.presentation.components.HeaderStatus?, downloadStage: zed.rainxch.details.presentation.model.DownloadStage, progress: kotlin.Function0<kotlin.Float>, playEntrance: kotlin.Boolean, isCurrentUserOwner: kotlin.Boolean, localizedDescription: kotlin.String?, onOwnerClick: kotlin.Function0<kotlin.Unit>, chips: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -243,6 +245,7 @@ private fun zed.rainxch.details.presentation.components.HeaderBody(owner: kotlin
     - progress: STABLE (function type)
     - playEntrance: STABLE (primitive type)
     - isCurrentUserOwner: STABLE (primitive type)
+    - localizedDescription: STABLE (class with no mutable properties)
     - onOwnerClick: STABLE (function type)
     - chips: STABLE (composable function type)
 
@@ -913,11 +916,12 @@ private fun zed.rainxch.details.presentation.markdownviewer.MarkdownViewerScreen
     - onNavigateToMarkdownViewer: STABLE (function type)
 
 @Composable
-public fun zed.rainxch.details.presentation.utils.ProvideLanguageLinkInterceptor(onTranslate: kotlin.Function1<kotlin.String, kotlin.Unit>, onClearTranslation: kotlin.Function0<kotlin.Unit>?, onOpenInternalMarkdown: kotlin.Function1<kotlin.String, kotlin.Unit>?, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+public fun zed.rainxch.details.presentation.utils.ProvideLanguageLinkInterceptor(onTranslate: kotlin.Function1<kotlin.String, kotlin.Unit>, onSelectReadmeLanguage: kotlin.Function1<kotlin.String, kotlin.Unit>?, onClearTranslation: kotlin.Function0<kotlin.Unit>?, onOpenInternalMarkdown: kotlin.Function1<kotlin.String, kotlin.Unit>?, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - onTranslate: STABLE (function type)
+    - onSelectReadmeLanguage: STABLE (function type)
     - onClearTranslation: STABLE (function type)
     - onOpenInternalMarkdown: STABLE (function type)
     - content: STABLE (composable function type)

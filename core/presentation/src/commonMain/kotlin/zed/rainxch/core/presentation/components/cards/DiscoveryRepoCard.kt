@@ -69,7 +69,7 @@ fun DiscoveryRepoCard(
         owner = repo.owner.login,
         imageUrl = repo.owner.avatarUrl,
         language = repo.language.orEmpty(),
-        description = repo.description.orEmpty(),
+        description = repo.localizedDescription ?: repo.description.orEmpty(),
         platforms = platforms,
         stars = repo.stargazersCount,
         downloads = repo.downloadCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),

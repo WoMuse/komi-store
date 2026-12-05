@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 Application 的上下文；依赖 initKoin 与 CrashLogs
+// [OUTPUT]: 提供 GithubStoreApp 类及通知渠道常量
+// [POS]: 在 androidApp 充当 Application；初始化后台任务
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore.app
 
 import android.app.Application

@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 Koin 的 viewModelOf 与 viewModel 构造器
+// [OUTPUT]: 提供 viewModelsModule 模块
+// [POS]: 在 app.di 注册功能 ViewModel；由 initKoin 加载
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore.app.di
 
 import org.koin.core.module.dsl.viewModel
@@ -76,6 +80,7 @@ val viewModelsModule =
                 reviewsRepository = get(),
                 systemInstallSerializer = get(),
                 appScope = get(),
+                descriptionTranslationRepository = get(),
             )
         }
         viewModel { params ->
@@ -173,6 +178,7 @@ val viewModelsModule =
                 hiddenReposRepository = get(),
                 userSessionRepository = get(),
                 browseFilterStore = get(),
+                descriptionTranslationRepository = get(),
                 initialPlatform = params.getOrNull<DiscoveryPlatform>(),
             )
         }

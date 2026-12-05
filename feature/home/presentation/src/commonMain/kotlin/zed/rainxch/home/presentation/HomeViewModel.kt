@@ -29,6 +29,7 @@ import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
 import zed.rainxch.core.domain.model.repository.PaginatedDiscoveryRepositories
 import zed.rainxch.core.domain.model.system.Platform
 import zed.rainxch.core.domain.repository.BrowseFilterStore
+import zed.rainxch.core.domain.repository.DescriptionTranslationRepository
 import zed.rainxch.core.domain.repository.FavouritesRepository
 import zed.rainxch.core.domain.repository.HiddenReposRepository
 import zed.rainxch.core.domain.repository.InstalledAppsRepository
@@ -46,6 +47,8 @@ import zed.rainxch.home.presentation.model.ChartTab
 import zed.rainxch.home.presentation.model.HomeRepoCardUi
 import zed.rainxch.home.presentation.model.toHomeRepoCardUi
 
+private const val MAX_TRANSLATED_DESCRIPTIONS = 20
+
 class HomeViewModel(
     private val homeRepository: HomeRepository,
     private val installedAppsRepository: InstalledAppsRepository,
@@ -57,6 +60,7 @@ class HomeViewModel(
     private val hiddenReposRepository: HiddenReposRepository,
     private val userSessionRepository: UserSessionRepository,
     private val browseFilterStore: BrowseFilterStore,
+    private val descriptionTranslationRepository: DescriptionTranslationRepository,
     private val logger: KomiStoreLogger,
     private val shareManager: ShareManager,
 ) : ViewModel() {
@@ -80,6 +84,7 @@ class HomeViewModel(
     private var starredIds: Set<Long> = emptySet()
     private var seenIds: Set<Long> = emptySet()
     private var hiddenIds: Set<Long> = emptySet()
+    private val translatedDescriptions = mutableMapOf<Long, String?>()
     private var isHideSeenEnabled = false
     private var currentUserLogin: String? = null
     private var actionSheetRepoId: Long? = null
@@ -296,6 +301,7 @@ class HomeViewModel(
                 }
             }
             rebuild()
+            if (tab == selectedChart) translateDescriptions(c.repos)
         } catch (t: CancellationException) {
             throw t
         } catch (t: Throwable) {
@@ -376,7 +382,43 @@ class HomeViewModel(
             isCurrentUserOwner =
                 currentUserLogin != null &&
                     owner.login.equals(currentUserLogin, ignoreCase = true),
-        )
+        ).let { card ->
+            val description = translatedDescriptions[id]
+            if (description == null) {
+                card
+            } else {
+                card.copy(rawRepository = card.rawRepository.copy(localizedDescription = description))
+            }
+        }
+    }
+
+    private fun translateDescriptions(repos: List<GithubRepoSummary>) {
+        repos.take(MAX_TRANSLATED_DESCRIPTIONS).forEach { repo ->
+            if (repo.id in translatedDescriptions) return@forEach
+            translatedDescriptions[repo.id] = null
+            viewModelScope.launch {
+                val description =
+                    descriptionTranslationRepository.translatedDescription(repo.description.orEmpty())
+                if (description == null) return@launch
+                translatedDescriptions[repo.id] = description
+                val apply: (HomeRepoCardUi) -> HomeRepoCardUi = { card ->
+                    if (card.id == repo.id) {
+                        card.copy(
+                            rawRepository =
+                                card.rawRepository.copy(localizedDescription = description),
+                        )
+                    } else {
+                        card
+                    }
+                }
+                _state.update { current ->
+                    current.copy(
+                        repos = current.repos.map(apply).toImmutableList(),
+                        actionSheetCard = current.actionSheetCard?.let(apply),
+                    )
+                }
+            }
+        }
     }
 
     private fun syncSystemState() {

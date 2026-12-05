@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 TweaksViewModel 的 state 与 events；依赖 RestartApp 的 restartAppAfterLanguageChange
+// [OUTPUT]: 提供 TweaksRoot Composable 函数
+// [POS]: 在 tweaks presentation 层承担设置页状态收集与平台分支；与 MirrorPickerRoot 和 HostTokensRoot 协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.tweaks.presentation
 
 import androidx.compose.foundation.layout.Arrangement

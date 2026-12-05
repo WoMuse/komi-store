@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 core.domain 的 AppPersonality 与 AccentId；依赖 RateLimitInfo
+// [OUTPUT]: 提供 MainState 数据类
+// [POS]: 在 composeApp 承载根界面状态；由 MainViewModel 持有
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore
 
 import zed.rainxch.core.domain.model.appearance.AccentId

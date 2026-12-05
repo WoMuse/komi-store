@@ -104,6 +104,7 @@ fun AppHeader(
     appLabel: String? = null,
     onAppLabelClick: () -> Unit = {},
     onOwnerClick: () -> Unit = {},
+    localizedDescription: String? = null,
 ) {
     val personality = LocalPersonality.current
     val manga = personality is MangaPersonality
@@ -135,6 +136,7 @@ fun AppHeader(
             progress = { progress },
             playEntrance = playEntrance,
             isCurrentUserOwner = isCurrentUserOwner,
+            localizedDescription = localizedDescription,
             onOwnerClick = onOwnerClick,
         ) {
             HeaderChips(
@@ -181,6 +183,7 @@ private fun HeaderBody(
     progress: () -> Float,
     playEntrance: Boolean,
     isCurrentUserOwner: Boolean,
+    localizedDescription: String?,
     onOwnerClick: () -> Unit,
     chips: @Composable () -> Unit,
 ) {
@@ -210,7 +213,8 @@ private fun HeaderBody(
             }
         }
         KomiText(
-            text = repository.description ?: stringResource(Res.string.no_description),
+            text =
+                localizedDescription ?: repository.description ?: stringResource(Res.string.no_description),
             role = KomiTextRole.Body,
             color = personality.colors.onSurfaceVariant,
         )

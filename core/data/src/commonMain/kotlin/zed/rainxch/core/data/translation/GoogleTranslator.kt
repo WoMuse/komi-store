@@ -1,4 +1,9 @@
-package zed.rainxch.details.data.translation
+// [INPUT]: 依赖注入的 HttpClient、Json 与 google translate_a 免费端点
+// [OUTPUT]: 实现 Translator；返回译文与检测源语言
+// [POS]: 在 core/data/translation 提供免密钥翻译；详情页与简介翻译共用
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
+package zed.rainxch.core.data.translation
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.submitForm
@@ -7,9 +12,9 @@ import io.ktor.http.Parameters
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
-import zed.rainxch.details.domain.model.TranslationResult
+import zed.rainxch.core.domain.model.translation.TranslationResult
 
-internal class GoogleTranslator(
+class GoogleTranslator(
     private val httpClient: () -> HttpClient,
     private val json: Json,
 ) : Translator {
@@ -23,7 +28,7 @@ internal class GoogleTranslator(
         val body =
             httpClient()
                 .submitForm(
-                    url = "https://translate.googleapis.com/translate_a/single",
+                    url = "https://translate.google.com/translate_a/single",
                     formParameters =
                         Parameters.build {
                             append("client", "gtx")

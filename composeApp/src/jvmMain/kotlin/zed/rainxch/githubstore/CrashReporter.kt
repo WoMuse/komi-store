@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 DesktopOs 的系统信息；依赖 java.io 的 PrintStream
+// [OUTPUT]: 提供 CrashReporter 对象及其 install 函数
+// [POS]: 在 jvmMain 写入崩溃日志；由 DesktopApp 安装
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore
 
 import zed.rainxch.core.domain.system.DesktopOs

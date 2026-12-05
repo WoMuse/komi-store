@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 AppsViewModel 的 events 与 onAction；依赖 core/presentation 的 ObserveAsEvents
+// [OUTPUT]: 提供 AppsRoot 与 AppsScreen 两个 Composable 函数
+// [POS]: 在 apps presentation 层承担状态收集与导航分发；与 AppsViewModel 及 AppsScreen 协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 @file:OptIn(ExperimentalTime::class)
 
 package zed.rainxch.apps.presentation

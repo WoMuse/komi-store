@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 Flow；依赖 InstalledApp 与 GithubRelease 模型
+// [OUTPUT]: 提供 InstalledAppsRepository 接口
+// [POS]: 在 core.domain 定义已安装应用契约；由 core.data 实现
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.core.domain.repository
 
 import kotlinx.coroutines.flow.Flow

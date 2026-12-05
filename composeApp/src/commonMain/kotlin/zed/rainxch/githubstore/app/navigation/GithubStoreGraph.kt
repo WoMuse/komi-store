@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 kotlinx.serialization 的 Serializable
+// [OUTPUT]: 提供 GithubStoreGraph 密封接口及其路由类型
+// [POS]: 在 composeApp 定义路由表；供 AppNavigation 声明 composable 目标
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore.app.navigation
 
 import kotlinx.serialization.Serializable

@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 NavGraphBuilder 的 navigation；依赖 ProfileRoot 页面
+// [OUTPUT]: 提供 profileGraph 扩展函数
+// [POS]: 在 navigation 包承担个人页子图；由 AppNavigation 挂载
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore.app.navigation
 
 import androidx.compose.animation.SharedTransitionScope

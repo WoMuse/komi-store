@@ -53,6 +53,15 @@ interface DetailsRepository {
         repo: String,
         defaultBranch: String,
         sourceHost: String? = null,
+        languageTag: String? = null,
+    ): Triple<ReadmeContent, LanguageCode?, ReadmePath>?
+
+    suspend fun getReadmeForLanguage(
+        owner: String,
+        repo: String,
+        defaultBranch: String,
+        languageTag: String,
+        sourceHost: String? = null,
     ): Triple<ReadmeContent, LanguageCode?, ReadmePath>?
 
     suspend fun getRepoStats(

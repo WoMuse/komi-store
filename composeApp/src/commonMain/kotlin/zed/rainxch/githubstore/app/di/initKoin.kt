@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 Koin 的 startKoin 与 KoinAppDeclaration
+// [OUTPUT]: 提供 initKoin 函数
+// [POS]: 在 app.di 装配全部模块；由桌面端与 Android 端调用
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore.app.di
 
 import org.koin.core.context.startKoin

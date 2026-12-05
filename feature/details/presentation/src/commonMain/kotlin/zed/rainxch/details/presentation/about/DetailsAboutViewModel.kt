@@ -15,6 +15,7 @@ import zed.rainxch.details.presentation.model.TranslationState
 import zed.rainxch.githubstore.core.presentation.res.Res
 import zed.rainxch.githubstore.core.presentation.res.failed_to_load
 import zed.rainxch.githubstore.core.presentation.res.translation_failed
+import kotlin.coroutines.cancellation.CancellationException
 
 class DetailsAboutViewModel(
     private val repositoryId: Long,
@@ -81,6 +82,43 @@ class DetailsAboutViewModel(
                     )
                 }
             }
+        }
+    }
+
+    fun selectLanguage(targetLanguageCode: String) {
+        viewModelScope.launch {
+            val readme =
+                try {
+                    val resolved =
+                        if (owner.isNotBlank() && repo.isNotBlank()) {
+                            detailsRepository.getRepositoryByOwnerAndName(owner, repo, sourceHost)
+                        } else {
+                            detailsRepository.getRepositoryById(repositoryId)
+                        }
+                    detailsRepository.getReadmeForLanguage(
+                        owner = resolved.owner.login,
+                        repo = resolved.name,
+                        defaultBranch = resolved.defaultBranch,
+                        languageTag = targetLanguageCode,
+                        sourceHost = sourceHost,
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    null
+                }
+            if (readme == null) {
+                translate(targetLanguageCode)
+                return@launch
+            }
+            _state.update {
+                it.copy(
+                    readmeMarkdown = readme.first,
+                    readmeLanguage = readme.second,
+                    translation = TranslationState(),
+                )
+            }
+            rebuildDisplayed()
         }
     }
 

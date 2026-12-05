@@ -40,6 +40,8 @@ import zed.rainxch.core.domain.model.account.github.GithubUserProfile
 import zed.rainxch.core.domain.model.error.RateLimitException
 import zed.rainxch.core.domain.model.error.RefreshError
 import zed.rainxch.core.domain.model.error.RefreshException
+import zed.rainxch.core.domain.repository.ReadmeFileCatalog
+import zed.rainxch.core.domain.utils.ReadmeLanguageResolver
 import zed.rainxch.core.domain.utils.RepoIdCodec
 import zed.rainxch.details.data.dto.AttestationsResponse
 import zed.rainxch.details.data.utils.ReadmeLocalizationHelper
@@ -60,6 +62,7 @@ class DetailsRepositoryImpl(
     private val cacheManager: CacheManager,
     private val forgejoClientRegistry: zed.rainxch.core.data.network.ForgejoClientRegistry,
     private val tokenStore: TokenStore,
+    private val readmeCatalog: ReadmeFileCatalog,
 ) : DetailsRepository {
     private val httpClient: HttpClient get() = clientProvider.client
 
@@ -514,8 +517,32 @@ class DetailsRepositoryImpl(
         repo: String,
         defaultBranch: String,
         sourceHost: String?,
+        languageTag: String?,
     ): Triple<String, String?, String>? {
-        if (sourceHost != null) return getForgejoReadme(owner, repo, defaultBranch, sourceHost)
+        if (sourceHost != null) {
+            return getForgejoReadme(owner, repo, defaultBranch, sourceHost, languageTag)
+        }
+
+        val tag = languageTag ?: localizationManager.getCurrentLanguageCode().takeIf { it.isNotBlank() }
+        if (tag != null && !tag.equals("en", ignoreCase = true)) {
+            val path =
+                ReadmeLanguageResolver.selectPath(
+                    readmeCatalog.readmePaths(owner, repo, defaultBranch),
+                    tag,
+                )
+            if (path != null && path != "README.md") {
+                val localizedKey = "details:readme:lang:v1:$tag:$owner/$repo"
+                cacheManager.get<CachedReadme>(localizedKey)?.let { cached ->
+                    return Triple(cached.content, cached.languageCode, cached.path)
+                }
+                val localized = fetchReadmeAtPath(owner, repo, defaultBranch, path)
+                if (localized != null) {
+                    cacheManager.put(localizedKey, localized.toCached(), README)
+                    return localized
+                }
+            }
+            if (languageTag != null) return null
+        }
 
         val cacheKey = "details:readme:v4:$owner/$repo"
 
@@ -569,6 +596,60 @@ class DetailsRepositoryImpl(
         }
 
         return result
+    }
+
+    override suspend fun getReadmeForLanguage(
+        owner: String,
+        repo: String,
+        defaultBranch: String,
+        languageTag: String,
+        sourceHost: String?,
+    ): Triple<String, String?, String>? {
+        val tag = ReadmeLanguageResolver.canonicalTag(languageTag) ?: return null
+        if (sourceHost != null) return getForgejoReadme(owner, repo, defaultBranch, sourceHost, tag)
+
+        val path =
+            ReadmeLanguageResolver.selectPath(
+                readmeCatalog.readmePaths(owner, repo, defaultBranch),
+                tag,
+            ) ?: return null
+        if (path == "README.md") return null
+
+        val key = "details:readme:lang:v1:$tag:$owner/$repo"
+        cacheManager.get<CachedReadme>(key)?.let { cached ->
+            return Triple(cached.content, cached.languageCode, cached.path)
+        }
+        val result = fetchReadmeAtPath(owner, repo, defaultBranch, path)
+        if (result != null) cacheManager.put(key, result.toCached(), README)
+        return result
+    }
+
+    private fun Triple<String, String?, String>.toCached(): CachedReadme =
+        CachedReadme(content = first, languageCode = second, path = third)
+
+    private suspend fun fetchReadmeAtPath(
+        owner: String,
+        repo: String,
+        defaultBranch: String,
+        path: String,
+    ): Triple<String, String?, String>? {
+        val baseUrl = "https://raw.githubusercontent.com/$owner/$repo/$defaultBranch/"
+        return try {
+            val rawMarkdown =
+                httpClient
+                    .executeRequest<String> {
+                        get("$baseUrl$path")
+                    }.getOrNull() ?: return null
+            val linkBaseUrl = "https://github.com/$owner/$repo/blob/$defaultBranch/"
+            val processed = preprocessMarkdown(markdown = rawMarkdown, baseUrl = baseUrl, linkBaseUrl = linkBaseUrl)
+            val detectedLang = readmeHelper.detectReadmeLanguage(processed)
+            Triple(processed, detectedLang, path)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            logger.error("Failed to fetch README $path: ${e.message}")
+            null
+        }
     }
 
     @OptIn(ExperimentalEncodingApi::class)
@@ -840,7 +921,36 @@ class DetailsRepositoryImpl(
         repo: String,
         defaultBranch: String,
         sourceHost: String,
+        languageTag: String?,
     ): Triple<String, String?, String>? {
+        val tag = languageTag ?: localizationManager.getCurrentLanguageCode().takeIf { it.isNotBlank() }
+        if (tag != null && !tag.equals("en", ignoreCase = true)) {
+            val path =
+                ReadmeLanguageResolver.selectPath(
+                    readmeCatalog.readmePaths(owner, repo, defaultBranch, sourceHost),
+                    tag,
+                )
+            if (path != null && path != "README.md") {
+                val localizedKey = "details:readme:forgejo:lang:v1:$sourceHost:$tag:$owner/$repo"
+                cacheManager.get<CachedReadme>(localizedKey)?.let { cached ->
+                    return Triple(cached.content, cached.languageCode, cached.path)
+                }
+                val dto =
+                    forgejoClientRegistry
+                        .clientFor(sourceHost)
+                        .getContentsFile(owner, repo, path, defaultBranch)
+                        .getOrNull()
+                if (dto != null) {
+                    val localized = processForgejoReadme(dto, path, owner, repo, sourceHost, defaultBranch)
+                    if (localized != null) {
+                        cacheManager.put(localizedKey, localized.toCached(), README)
+                        return localized
+                    }
+                }
+            }
+            if (languageTag != null) return null
+        }
+
         val cacheKey = "details:readme:forgejo:v2:$sourceHost:$owner/$repo"
         cacheManager.get<CachedReadme>(cacheKey)?.let {
             return Triple(it.content, it.languageCode, it.path)
@@ -864,25 +974,34 @@ class DetailsRepositoryImpl(
                     return null
                 }
 
+        val processed = processForgejoReadme(dto, null, owner, repo, sourceHost, defaultBranch) ?: return null
+        cacheManager.put(cacheKey, processed.toCached(), README)
+        return processed
+    }
+
+    @OptIn(ExperimentalEncodingApi::class)
+    private fun processForgejoReadme(
+        dto: GithubReadmeResponseDto,
+        selectedPath: String?,
+        owner: String,
+        repo: String,
+        sourceHost: String,
+        defaultBranch: String,
+    ): Triple<String, String?, String>? {
         val rawContent = dto.content ?: return null
         val decoded =
             try {
                 Base64.Mime.decode(rawContent).decodeToString()
             } catch (e: IllegalArgumentException) {
-                logger.warn("Failed to decode Forgejo readme for $sourceHost/$owner/$repo: ${e.message}")
+                logger.warn("Failed to decode Forgejo readme for $sourceHost: ${e.message}")
                 return null
             }
-        val path = dto.path?.takeIf { it.isNotBlank() } ?: "README.md"
+        val path = selectedPath ?: dto.path?.takeIf { it.isNotBlank() } ?: "README.md"
 
         val baseUrl = "https://$sourceHost/$owner/$repo/raw/branch/$defaultBranch/"
         val linkBaseUrl = "https://$sourceHost/$owner/$repo/src/branch/$defaultBranch/"
         val processed = preprocessMarkdown(markdown = decoded, baseUrl = baseUrl, linkBaseUrl = linkBaseUrl)
         val detected = readmeHelper.detectReadmeLanguage(processed)
-        cacheManager.put(
-            cacheKey,
-            CachedReadme(content = processed, languageCode = detected, path = path),
-            README,
-        )
         return Triple(processed, detected, path)
     }
 

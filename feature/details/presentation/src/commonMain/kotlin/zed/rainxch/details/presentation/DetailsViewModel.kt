@@ -51,6 +51,7 @@ import zed.rainxch.core.domain.model.repository.FavoriteRepo
 import zed.rainxch.core.domain.model.reviews.ReviewTarget
 import zed.rainxch.core.domain.model.system.Platform
 import zed.rainxch.core.domain.network.Downloader
+import zed.rainxch.core.domain.repository.DescriptionTranslationRepository
 import zed.rainxch.core.domain.repository.ExternalImportRepository
 import zed.rainxch.core.domain.repository.FavouritesRepository
 import zed.rainxch.core.domain.repository.InstalledAppsRepository
@@ -164,6 +165,7 @@ class DetailsViewModel(
     private val systemInstallSerializer: zed.rainxch.core.domain.system.SystemInstallSerializer,
     private val userSessionRepository: UserSessionRepository,
     private val reviewsRepository: ReviewsRepository,
+    private val descriptionTranslationRepository: DescriptionTranslationRepository,
     private val appScope: CoroutineScope,
     private val packageNameParam: String? = null,
 ) : ViewModel() {
@@ -2774,7 +2776,8 @@ class DetailsViewModel(
             try {
                 rateLimited.set(false)
 
-                _state.value = _state.value.copy(isLoading = true, errorMessage = null)
+                _state.value =
+                    _state.value.copy(isLoading = true, errorMessage = null, localizedDescription = null)
 
                 val syncResult = syncInstalledAppsUseCase()
                 if (syncResult.isFailure) {
@@ -3076,6 +3079,8 @@ class DetailsViewModel(
                             insights.latestStableHasInstallableAsset,
                     )
 
+                translateDescription(repo)
+
                 if (releasesFromCache) {
                     revalidateReleases()
                 }
@@ -3117,6 +3122,22 @@ class DetailsViewModel(
                         isLoading = false,
                         errorMessage = t.message ?: getString(Res.string.failed_to_load_details),
                     )
+            }
+        }
+    }
+
+    private fun translateDescription(repo: GithubRepoSummary) {
+        viewModelScope.launch {
+            try {
+                val description =
+                    descriptionTranslationRepository.translatedDescription(repo.description.orEmpty())
+                if (description != null) {
+                    _state.update { it.copy(localizedDescription = description) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                logger.warn("Description translation failed for ${repo.fullName}: ${t.message}")
             }
         }
     }
@@ -3211,7 +3232,7 @@ class DetailsViewModel(
         val cooledDown =
             _state.value.refreshCooldownUntilEpochMs?.let { it > nowMs } == true
 
-        _state.update { it.copy(isRefreshing = true) }
+        _state.update { it.copy(isRefreshing = true, localizedDescription = null) }
         viewModelScope.launch {
             try {
                 val refreshed =
@@ -3299,6 +3320,7 @@ class DetailsViewModel(
                         stats = freshStats ?: current.stats,
                     )
                 }
+                translateDescription(refreshed)
                 loadReviewsPreview(refreshed)
                 if (_state.value.selectedRelease?.id != previousSelectedId) {
                     whatsNewTranslationJob?.cancel()

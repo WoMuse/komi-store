@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 IssuesViewModel 的 state 与 events；依赖 IssueState 与 RepoPagesTopBar
+// [OUTPUT]: 提供 IssuesRoot Composable 函数
+// [POS]: 在 repo-pages 的 issues 子目录承担列表状态收集；与 IssueDetailRoot 和 PullsRoot 分工
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.repopages.presentation.issues
 
 import androidx.compose.foundation.background

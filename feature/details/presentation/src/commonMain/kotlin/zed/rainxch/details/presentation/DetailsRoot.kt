@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 DetailsViewModel 的 state 与 events；依赖 RefreshError 与 KomiSeededTheme
+// [OUTPUT]: 提供 DetailsRoot 与 DetailsScreen 两个 Composable
+// [POS]: 在 details presentation 层承担详情状态收集与导航分发；与 AboutRoot 和 WhatsNewRoot 分工
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.details.presentation
 
 import androidx.compose.foundation.gestures.Orientation
@@ -700,6 +705,7 @@ fun DetailsScreen(
                                 readmeMarkdown = state.readmeMarkdown,
                                 readmeLanguage = state.readmeLanguage,
                                 onTranslateLanguage = onTranslateLanguage,
+                                onSelectReadmeLanguage = onTranslateLanguage,
                             )
                         }
 

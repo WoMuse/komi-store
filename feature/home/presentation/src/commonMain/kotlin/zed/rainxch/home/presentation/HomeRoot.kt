@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 HomeViewModel 的 state 与 events；依赖 ChartTab 与 toDiscoveryUi 的映射
+// [OUTPUT]: 提供 HomeRoot Composable 函数
+// [POS]: 在 home presentation 层承担状态收集与事件分发；与 feed/FeedRoot 共用 DiscoveryFeed
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.home.presentation
 
 import androidx.compose.foundation.layout.fillMaxWidth

@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 ProfileViewModel 的 state 与 events；依赖 profileSections 与 LogoutDialog
+// [OUTPUT]: 提供 ProfileRoot 与 ProfileScreen 两个 Composable
+// [POS]: 在 profile presentation 层承担账户页状态收集与跳转分发；与 profileSections 协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.profile.presentation
 
 import androidx.compose.foundation.layout.Box

@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 SearchViewModel 的 state 与 events；依赖 SearchFiltersSheet 与 LanguageFilterBottomSheet
+// [OUTPUT]: 提供 SearchRoot、SearchScreen 与 PlatformPicker 三个 Composable
+// [POS]: 在 search presentation 层承担状态收集与筛选弹层；与 components 下的筛选组件协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.search.presentation
 
 import androidx.compose.animation.AnimatedVisibility

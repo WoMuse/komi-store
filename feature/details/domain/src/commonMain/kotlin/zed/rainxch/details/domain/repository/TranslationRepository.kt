@@ -1,6 +1,6 @@
 package zed.rainxch.details.domain.repository
 
-import zed.rainxch.details.domain.model.TranslationResult
+import zed.rainxch.core.domain.model.translation.TranslationResult
 
 interface TranslationRepository {
     suspend fun translate(

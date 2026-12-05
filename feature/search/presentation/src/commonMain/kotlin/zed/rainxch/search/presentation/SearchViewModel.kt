@@ -29,6 +29,7 @@ import zed.rainxch.core.domain.model.installation.isReallyInstalled
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
 import zed.rainxch.core.domain.model.system.Platform
 import zed.rainxch.core.domain.repository.BrowseFilterStore
+import zed.rainxch.core.domain.repository.DescriptionTranslationRepository
 import zed.rainxch.core.domain.repository.FavouritesRepository
 import zed.rainxch.core.domain.repository.HiddenReposRepository
 import zed.rainxch.core.domain.repository.InstalledAppsRepository
@@ -38,6 +39,7 @@ import zed.rainxch.core.domain.repository.TweaksRepository
 import zed.rainxch.core.domain.repository.UserSessionRepository
 import zed.rainxch.core.domain.use_cases.SyncInstalledAppsUseCase
 import zed.rainxch.core.presentation.model.DiscoveryRepositoryUi
+import zed.rainxch.core.presentation.model.GithubRepoSummaryUi
 import zed.rainxch.core.presentation.utils.toUi
 import zed.rainxch.domain.repository.SearchHistoryRepository
 import zed.rainxch.domain.repository.SearchRepository
@@ -56,6 +58,8 @@ import zed.rainxch.search.presentation.model.SortByUi
 import zed.rainxch.search.presentation.utils.isEntirelyGithubUrls
 import zed.rainxch.search.presentation.utils.parseGithubUrls
 
+private const val MAX_TRANSLATED_DESCRIPTIONS = 20
+
 class SearchViewModel(
     private val searchRepository: SearchRepository,
     private val installedAppsRepository: InstalledAppsRepository,
@@ -72,6 +76,7 @@ class SearchViewModel(
     private val userSessionRepository: UserSessionRepository,
     private val hiddenReposRepository: HiddenReposRepository,
     private val browseFilterStore: BrowseFilterStore,
+    private val descriptionTranslationRepository: DescriptionTranslationRepository,
     private val initialPlatform: DiscoveryPlatform? = null,
 ) : ViewModel() {
     private var hasLoadedInitialData = false
@@ -79,6 +84,7 @@ class SearchViewModel(
     private var currentPage = 1
     private var explorePage = 1
     private var lastExploreQuery = ""
+    private val translatedDescriptions = mutableMapOf<Long, String?>()
 
     @Volatile
     private var currentUserLogin: String? = null
@@ -146,6 +152,13 @@ class SearchViewModel(
         if (state.selectedSortBy != SortByUi.BestMatch) count++
         return count
     }
+
+    private fun GithubRepoSummary.toUiWithLocalizedDescription(): GithubRepoSummaryUi =
+        toUi().let { ui ->
+            translatedDescriptions[id]?.let { description ->
+                ui.copy(localizedDescription = description)
+            } ?: ui
+        }
 
     private fun observeBrowseFilter() {
         viewModelScope.launch {
@@ -477,7 +490,7 @@ class SearchViewModel(
                                                     ignoreCase = true,
                                                 ),
                                         isUpdateAvailable = apps.any { it.hasActualUpdate() },
-                                        repository = repo.toUi(),
+                                        repository = repo.toUiWithLocalizedDescription(),
                                     )
                                 }
 
@@ -514,6 +527,7 @@ class SearchViewModel(
                                     passthroughAttempted = paginatedRepos.passthroughAttempted,
                                 )
                             }
+                            translateDescriptions(paginatedRepos.repos)
                         }
 
                     _state.update {
@@ -976,7 +990,7 @@ class SearchViewModel(
                             currentLogin != null &&
                                 repo.owner.login.equals(currentLogin, ignoreCase = true),
                         isUpdateAvailable = apps.any { it.hasActualUpdate() },
-                        repository = repo.toUi(),
+                        repository = repo.toUiWithLocalizedDescription(),
                     )
                 }
 
@@ -985,6 +999,36 @@ class SearchViewModel(
                 current.copy(
                     repositories = (current.repositories + deduped).toImmutableList(),
                 )
+            }
+        }
+        translateDescriptions(newRepos)
+    }
+
+    private fun translateDescriptions(repos: List<GithubRepoSummary>) {
+        repos.take(MAX_TRANSLATED_DESCRIPTIONS).forEach { repo ->
+            if (repo.id in translatedDescriptions) return@forEach
+            translatedDescriptions[repo.id] = null
+            viewModelScope.launch {
+                val description =
+                    descriptionTranslationRepository.translatedDescription(repo.description.orEmpty())
+                if (description == null) return@launch
+                translatedDescriptions[repo.id] = description
+                _state.update { current ->
+                    current.copy(
+                        repositories =
+                            current.repositories
+                                .map { item ->
+                                    if (item.repository.id == repo.id) {
+                                        item.copy(
+                                            repository =
+                                                item.repository.copy(localizedDescription = description),
+                                        )
+                                    } else {
+                                        item
+                                    }
+                                }.toImmutableList(),
+                    )
+                }
             }
         }
     }

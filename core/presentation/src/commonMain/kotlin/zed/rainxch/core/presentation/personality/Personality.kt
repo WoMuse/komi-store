@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 personality.model 的颜色、形状与动效模型
+// [OUTPUT]: 提供 Personality 密封接口与 usesDecor 属性
+// [POS]: 在 core.presentation 定义设计令牌；由 ClassicPersonality 与 MangaPersonality 实现
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.core.presentation.personality
 
 import zed.rainxch.core.presentation.personality.model.PersonalityColors

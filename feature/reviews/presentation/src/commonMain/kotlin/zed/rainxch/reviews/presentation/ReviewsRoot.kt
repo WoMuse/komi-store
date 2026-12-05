@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 ReviewsViewModel 的 state 与 events；依赖 ComposerSheet、ReportSheet 与 ReplySheet
+// [OUTPUT]: 提供 ReviewsRoot Composable 函数
+// [POS]: 在 reviews presentation 层承担状态收集与表单弹层；与 moderation/ModerationRoot 分工
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.reviews.presentation
 
 import androidx.compose.foundation.horizontalScroll

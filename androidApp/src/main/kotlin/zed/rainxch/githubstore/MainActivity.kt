@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 ComponentActivity 的生命周期；依赖 Koin 的 inject
+// [OUTPUT]: 提供 MainActivity 类
+// [POS]: 在 androidApp 充当入口 Activity；承载 App 可组合函数
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore
 
 import android.Manifest

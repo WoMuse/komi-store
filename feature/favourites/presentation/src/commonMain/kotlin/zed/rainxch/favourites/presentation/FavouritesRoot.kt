@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 FavouritesViewModel 的 state；依赖 RepoIdCodec 的 sourceHostOf 与 FavouritesSortRule
+// [OUTPUT]: 提供 FavouritesRoot 与 FavouritesScreen 两个 Composable
+// [POS]: 在 favourites presentation 层承担状态收集与跳转参数组装；与 FavouriteRepositoryItem 协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.favourites.presentation
 
 import androidx.compose.material.icons.rounded.Search

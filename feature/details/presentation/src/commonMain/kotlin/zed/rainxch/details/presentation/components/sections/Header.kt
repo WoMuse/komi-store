@@ -71,6 +71,7 @@ fun LazyListScope.header(
                     devicePlatform = state.devicePlatform,
                     appLabel = state.selectedAppLabel,
                     onAppLabelClick = { onAction(DetailsAction.ToggleVersionPicker) },
+                    localizedDescription = state.localizedDescription,
                     onOwnerClick = {
                         onAction(
                             DetailsAction.OpenDeveloperProfile(

@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 DeepLinkDestination 的深链目标类型
+// [OUTPUT]: 提供 DeepLinkParser 对象；提供 parse 与 extractSupportedUrl
+// [POS]: 在 app.deeplink 解析深链；供 MainActivity 与桌面端调用
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore.app.deeplink
 
 object DeepLinkParser {

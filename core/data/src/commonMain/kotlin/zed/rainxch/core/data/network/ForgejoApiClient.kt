@@ -126,6 +126,18 @@ class ForgejoApiClient(
             }
         }
 
+    suspend fun listContents(
+        owner: String,
+        repo: String,
+        directory: String,
+        ref: String,
+    ): Result<List<GithubReadmeResponseDto>> =
+        client.executeRequest {
+            get("$baseUrl/repos/$owner/$repo/contents/$directory") {
+                parameter("ref", ref)
+            }
+        }
+
     fun close() {
         runCatching { client.close() }
     }

@@ -27,6 +27,7 @@ import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
 import zed.rainxch.core.domain.model.repository.FeedCategory
 import zed.rainxch.core.domain.model.system.Platform
 import zed.rainxch.core.domain.repository.BrowseFilterStore
+import zed.rainxch.core.domain.repository.DescriptionTranslationRepository
 import zed.rainxch.core.domain.repository.FavouritesRepository
 import zed.rainxch.core.domain.repository.HiddenReposRepository
 import zed.rainxch.core.domain.repository.InstalledAppsRepository
@@ -41,6 +42,8 @@ import zed.rainxch.githubstore.core.presentation.res.failed_to_share_link
 import zed.rainxch.githubstore.core.presentation.res.feed_failed_to_load
 import zed.rainxch.githubstore.core.presentation.res.link_copied_to_clipboard
 
+private const val MAX_TRANSLATED_DESCRIPTIONS = 20
+
 class FeedViewModel(
     private val feedRepository: FeedRepository,
     private val installedAppsRepository: InstalledAppsRepository,
@@ -51,6 +54,7 @@ class FeedViewModel(
     private val userSessionRepository: UserSessionRepository,
     private val tweaksRepository: TweaksRepository,
     private val browseFilterStore: BrowseFilterStore,
+    private val descriptionTranslationRepository: DescriptionTranslationRepository,
     private val logger: KomiStoreLogger,
     private val shareManager: ShareManager,
 ) : ViewModel() {
@@ -70,6 +74,7 @@ class FeedViewModel(
     private var starredIds: Set<Long> = emptySet()
     private var seenIds: Set<Long> = emptySet()
     private var hiddenIds: Set<Long> = emptySet()
+    private val translatedDescriptions = mutableMapOf<Long, String?>()
     private var isHideSeenEnabled = false
     private var currentUserLogin: String? = null
 
@@ -266,6 +271,7 @@ class FeedViewModel(
                     )
                 }
                 rebuild()
+                translateDescriptions(feedRepos)
             },
             onFailure = { error ->
                 if (error is CancellationException) throw error
@@ -314,7 +320,43 @@ class FeedViewModel(
             isCurrentUserOwner =
                 currentUserLogin != null &&
                     owner.login.equals(currentUserLogin, ignoreCase = true),
-        )
+        ).let { card ->
+            val description = translatedDescriptions[id]
+            if (description == null) {
+                card
+            } else {
+                card.copy(repository = card.repository.copy(localizedDescription = description))
+            }
+        }
+
+    private fun translateDescriptions(repos: List<GithubRepoSummary>) {
+        repos.take(MAX_TRANSLATED_DESCRIPTIONS).forEach { repo ->
+            if (repo.id in translatedDescriptions) return@forEach
+            translatedDescriptions[repo.id] = null
+            viewModelScope.launch {
+                val description =
+                    descriptionTranslationRepository.translatedDescription(repo.description.orEmpty())
+                if (description == null) return@launch
+                translatedDescriptions[repo.id] = description
+                _state.update { current ->
+                    current.copy(
+                        repos =
+                            current.repos
+                                .map { card ->
+                                    if (card.repository.id == repo.id) {
+                                        card.copy(
+                                            repository =
+                                                card.repository.copy(localizedDescription = description),
+                                        )
+                                    } else {
+                                        card
+                                    }
+                                }.toImmutableList(),
+                    )
+                }
+            }
+        }
+    }
 
     private fun observeBrowseFilter() {
         viewModelScope.launch {

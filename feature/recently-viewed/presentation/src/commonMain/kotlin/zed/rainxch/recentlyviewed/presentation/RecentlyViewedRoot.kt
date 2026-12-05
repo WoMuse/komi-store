@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 RecentlyViewedViewModel 的 state；依赖 RepoIdCodec 的 sourceHostOf
+// [OUTPUT]: 提供 RecentlyViewedRoot 与 RecentlyViewedScreen 两个 Composable
+// [POS]: 在 recently-viewed presentation 层承担本地历史状态收集；与 RecentlyViewedItem 协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.recentlyviewed.presentation
 
 import androidx.compose.foundation.layout.Arrangement

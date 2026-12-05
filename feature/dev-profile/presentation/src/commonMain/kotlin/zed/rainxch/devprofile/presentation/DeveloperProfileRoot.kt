@@ -1,3 +1,8 @@
+// [INPUT]: 依赖 DeveloperProfileViewModel 的 state；依赖 RepoFilterType 与 LocalUriHandler 的 openUri
+// [OUTPUT]: 提供 DeveloperProfileRoot、DeveloperProfileScreen 与 DevProfileTopbar
+// [POS]: 在 dev-profile presentation 层承担状态收集与链接打开；与 components 下的资料卡组件协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 package zed.rainxch.devprofile.presentation
 
 import androidx.compose.foundation.layout.Arrangement

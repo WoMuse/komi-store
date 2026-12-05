@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 NavHostController 的导航栈；依赖 Compose 的 SharedTransitionLayout
+// [OUTPUT]: 提供 AppNavigation 可组合函数
+// [POS]: 在 composeApp 承担全局路由；与 GithubStoreGraph、ProfileGraph 协作
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore.app.navigation
 
 import androidx.compose.animation.SharedTransitionLayout

@@ -1,3 +1,7 @@
+// [INPUT]: 依赖 UserSessionRepository 的会话流；依赖 TweaksRepository 的偏好流
+// [OUTPUT]: 提供 MainViewModel 类与 state、onAction 成员
+// [POS]: 在 composeApp 汇总全局状态；由 SharedModules 注册
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 package zed.rainxch.githubstore
 
 import androidx.lifecycle.ViewModel
