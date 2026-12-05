@@ -16,7 +16,8 @@ Komi Store 是一个跨平台的开源应用商店，用于发现和安装发布
 
 - 文件名：`Komi-Store-windows-portable-CN1.9.5.zip`
 - 版本：`CN1.9.5`（安装包内部版本号为 `1.9.5`）
-- 构建产物体积约 186 MB，超过 Git 单文件上限，因此不纳入仓库；用下方命令在本地生成后位于 `dist/`。
+- 下载：[Komi-Store-windows-portable-CN1.9.5.zip](https://github.com/WoMuse/komi-store/releases/download/V1.9.5/Komi-Store-windows-portable-CN1.9.5.zip)（约 186 MB）
+- Release 页面：[V1.9.5](https://github.com/WoMuse/komi-store/releases/tag/V1.9.5)
 - 使用方法：解压到任意目录，双击 `Komi-Store.exe` 启动。
 - 卸载方法：关闭应用后直接删除解压目录。应用配置仍存放在当前用户的标准应用数据目录。
 
